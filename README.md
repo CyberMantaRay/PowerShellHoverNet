@@ -1,6 +1,6 @@
 # PowerShellHoverNet
 
-**Explore:** [Basics](/0-Basics.md) [Regex](/0-Regex.md) [Diagnostics](/1-Diagnostics.md)
+**Explore:** [Basics](/0-Basics.md) [Regex](/0-Regex.md) [Diagnostics](/0-Diagnostics.md)
 
 PowerShell Hover Net – A playground for PowerShell scripts (projects, experiments, & POCs)
 

@@ -2,14 +2,26 @@
 
 **Explore:** [Home](/README.md) [Regex](/0-Regex.md) [.NET Types](/1-.NetTypes.md)
 
+- `Get-Help <cmd> -ShowWindow` [gh] ∙∙∙∙∙∙∙∙∙∙∙ `Get-Command -Type Cmdlet` (gcm)
+  - `Get-Alias -Definition <cmd>` (gal)
+  - `New-Alias <name> <val>` (nal) ∙∙∙∙∙∙∙∙∙∙∙ Set-Alias (sal) ∙∙∙∙∙∙∙∙∙∙∙ `Set-Location Alias:`
+
+```cmd
+help
+<cmd> /?
+```
 
 ## File System Navigation
 - Get-Location (pwd/gl) ∙∙∙∙∙∙∙∙∙∙∙ Set-Location (cd/sl) ∙∙∙∙∙∙∙∙∙∙∙ Get-ChildItem (ls/gci)
 - New-Item (ni/mkdir) ∙∙∙∙∙∙∙∙∙∙∙ Get-Content (gc/cat/type) ∙∙∙∙∙∙∙∙∙∙∙ Write-Output (echo)
 - Move-Item (mv/mi/move) ∙∙∙∙∙∙∙∙∙∙∙ Copy-Item (cp/cpi/copy) ∙∙∙∙∙∙∙∙∙∙∙ Remove-Item (rm/ri/del)
+- Set-Clipboard (scb)
 - `gc -TotalCount x` (≈head) ∙∙∙∙∙∙∙∙∙∙∙ `gc -Tail x` ∙∙∙∙∙∙∙∙∙∙∙ `... | select -First x`
 
 ```pwsh
+gci Env:
+$PSVersionTable.PSVersion
+
 gci -Filter "*<partial_name>*" -Recurse
 gci ~/Downloads | ? {$_.Name -like "*.jpg"}
 gci -File -Hidden | ? { $_.Length -ne 0 }
@@ -23,9 +35,6 @@ gci -File -Recurse | % { Write-Host $_.FullName; gc $_.FullName }
 - `Where-Object <prop> -eq <val>` (?) ∙∙∙∙∙∙∙∙∙∙∙ 
 - Measure-Object (measure) ∙∙∙∙∙∙∙∙∙∙∙ Sort-Object (sort)
 - ForEach-Object (%/foreach)
-- `Get-Help <cmd> -ShowWindow` [??] ∙∙∙∙∙∙∙∙∙∙∙ `Get-Command -Type Cmdlet` (gcm)
-  - `Get-Alias -Definition <cmd>` (gal)
-  - `New-Alias <name> <val>` (nal) ∙∙∙∙∙∙∙∙∙∙∙ Set-Alias (sal) ∙∙∙∙∙∙∙∙∙∙∙ `Set-Location Alias:`
 - Compare-Object (diff)
 - ConvertTo-Json
 - `Format-Table  <prop1,prop2>` (ft)
@@ -47,7 +56,6 @@ Get-PSReadLineOption | % HistorySavePath | gi                         # Find his
 
 Get-ADUser -Filter * -Property accountExpires | select Name, @{name='Expiration'; expression={[datetime]::FromFileTime($_.accountExpires)}}
 ```
-
 
 ### Get
 - Get-Item (gi) ∙∙∙∙∙∙∙∙∙∙∙ Set-Item (si) ∙∙∙∙∙∙∙∙∙∙∙ Get-Acl #permissions
@@ -96,18 +104,21 @@ Get-Content pkmn-regions.txt -Stream secret.crystal
 Get-ChildItem -File -Recurse | gi -Stream * | ? { $_.Stream -ne ':$DATA'}      # Single quotes important; double quotes will interpret vars
 ```
 
-
 ## Remoting
 
 ```pwsh
 ssh <username>@<ip/host>
+Enter-PSSession -ComputerName <IPADDR> -Credential (Get-Credential -UserName mot\learner -Message "Enter password")  # When ssh port closed
+
 gi WSMan:\localhost\client\TrustedHosts
-si WSMan:\localhost\client\TrustedHosts "Server0,127.0.0.1"    # Unsafe operation; '-Concatenate' appends
+si WSMan:\localhost\client\TrustedHosts "Server0,127.0.0.1"    # Unsafe op; '-Concatenate' appends
 Enter-PSSession <computerName>
 Invoke-Command <compName/connUri> <scriptfilepath>
 Invoke-Command -ComputerName File-Server {Get-Service}
 Invoke-Command -ComputerName File-Server,comp-x,... {Get-Service} -asjob
 Receive-Job <job_num>
+
+Get-WmiObject -Class Win32_NetworkAdapter -ComputerName <IP/HOST> -Credential (Get-Credential -UserName mot\learner -Message "Enter your password")
 ```
 
 ## Tidbits
@@ -115,27 +126,37 @@ Receive-Job <job_num>
 ___
 
 ## Command Prompt
+- `help <command>` ∙∙∙∙∙∙∙∙∙∙∙ `<command> /?`
+  - `help` - Display list of commands
+- `clip`
+
 ```cmd
+set                 & :: Display environment variables
+
 type file.txt
 dir /s /b /o:-d "C:\Users\..."
-dir /s /b /a:d /o:-d /t:[cwa]        # Abbr. switches, e.g. /a:d = /ad
-netstat -anob | findstr :6666        # (or Get-NetTCPConnection)
+dir /s /b /a:d /o:-d /t:[cwa]        & :: Abbr. switches, e.g. /a:d = /ad
+netstat -anob | findstr :6666        & :: (or Get-NetTCPConnection)
 tasklist /fi /m "PID eq XXXX"
 
-net start
-sc query
-set
+sc query                    & @REM Enumerate active svcs and drivers
 dir /ah
 dir /S *searchstr*
 net user
+net start
 
-net use S: \\live.sysinternals.com@80\tools                # vs. 'net use * https://live.sysinternals.com' ?
+net use * \\<ip/host>@80\tools /user:<user> "<password>"
 net use Z: /delete
 
 for /R "C:\Users\student\Documents" %f in (*.*) do @echo ==== %f ==== && type "%f"
 ```
-
 - [dir | MSLearn](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dir)
 
+### Comments
+- `::` slightly faster for comment parsing than `REM`
+- `@REM` turns off comment output regardless if echo ON
+- Inline comments not supported, use `& <comment>`
+
+____
 [^1]: CIM - Common Information Model (Modern)
 [^2]: WMI - Windows Mgmt Instrumentation (Legacy)

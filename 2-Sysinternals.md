@@ -3,11 +3,6 @@
 
 - [Sysinternals Suite | Download](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite)
 
-```pwsh
-net use * \\live.sysinternals.com\tools
-Z:
-```
-
 ### Autoruns
 - Auto Runs → Scheduled Tasks → Jump to Entry → Task Scheduler Library
     - Name -> <TASK> Keep-Alive -> Actions -> Details
@@ -46,4 +41,11 @@ tasklist /fi /m "PID eq 7696"
 handle -a $(gcm spoolsv.exe | select -ExpandProperty source)
 gps spoolsv
 handle -p <pid>
+```
+
+
+```pwsh
+net use * \\live.sysinternals.com\tools
+Z:
+net use S: \\live.sysinternals.com@80\tools       & @REM vs. 'net use * https://live.sysinternals.com' ?
 ```

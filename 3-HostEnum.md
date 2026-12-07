@@ -6,12 +6,12 @@
 - `date /t` ∙∙∙∙∙∙∙∙∙∙∙ `time /t`
 - hostname ∙∙∙∙∙∙∙∙∙∙∙ whoami ∙∙∙∙∙∙∙∙∙∙∙ systeminfo
 
-## User
+### User
 - net user ∙∙∙∙∙∙∙∙∙∙∙ net use
 - net localgroup \[administrators]
 
 
-## Network
+### Network
 - ipconfig /all ∙∙∙∙∙∙∙∙∙∙∙ ipconfig /displaydns
 - route print ∙∙∙∙∙∙∙∙∙∙∙ netstat -ant ∙∙∙∙∙∙∙∙∙∙∙ `netstat -anob`*
 
@@ -47,6 +47,20 @@
 
 ```cmd
 auditpol /get /category:* | findstr /i "success failure"
+```
+
+## Appendix
+
+```pwsh
+Get-NetFirewallRule -DisplayName "Allow ICMPv4-In" | Get-NetFirewallPortFilter
+
+$rules = Get-NetFirewallRule
+$rules | ?{$_.Enabled -eq $true -and $_.Direction -eq 'Inbound'} | 
+Format-Table -A -Property DisplayName, 
+@{Name='Protocol'; Expression={($PSItem |Get-NetFirewallPortFilter).Protocol}},
+@{Name='LocalPort'; Expression={($PSItem |Get-NetFirewallPortFilter).LocalPort}},
+@{Name='RemotePort'; Expression={($PSItem |Get-NetFirewallPortFilter).RemotePort}},
+@{Name='RemoteAddress'; Expression={($PSItem |Get-NetFirewallAddressFilter).RemoteAddress}},Profile   # | Out-String -Width 1024
 ```
 _____
 

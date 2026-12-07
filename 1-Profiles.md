@@ -21,6 +21,6 @@ Test-Path $profile.allusersallhosts
 Test-Path $PROFILE
 New-Item -ItemType File -Path $PROFILE -Force    # If ^ false
 notepad $PROFILE
-# nal ?? Get-Help
+# nal gh Get-Help
 Set-ExecutionPolicy RemoteSigned CurrentUser    # Re-open terminal or source w/ `. $PROFILE`
 ```
